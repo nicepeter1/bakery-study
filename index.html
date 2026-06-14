@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>제과제빵기능사 합격 스터디</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f7f3ee;color:#333;height:100vh;display:flex;flex-direction:column}
+/* HEADER */
+header{background:linear-gradient(135deg,#c8601a,#e8813a);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header h1{font-size:1.2rem;font-weight:800;letter-spacing:-0.5px}
+.main-nav{display:flex;gap:8px;margin-left:auto}
+.mnav{padding:8px 22px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:25px;cursor:pointer;font-size:.9rem;font-weight:700;transition:.2s}
+.mnav.active,.mnav:hover{background:#fff;color:#c8601a}
+/* LAYOUT */
+.app{display:flex;flex:1;overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:260px;background:#fff;border-right:1px solid #e8ddd3;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+.cat-tabs{display:flex;flex-direction:column;border-bottom:2px solid #e8ddd3}
+.cat-btn{padding:13px 18px;border:none;background:#faf7f4;text-align:left;cursor:pointer;font-size:.88rem;font-weight:700;color:#777;border-bottom:1px solid #f0e8e0;transition:.15s;display:flex;align-items:center;gap:8px}
+.cat-btn.active{background:#c8601a;color:#fff}
+.cat-btn:hover:not(.active){background:#fff3e8;color:#c8601a}
+.unit-list{overflow-y:auto;flex:1}
+.unit-item{padding:11px 18px 11px 30px;cursor:pointer;font-size:.85rem;color:#666;border-bottom:1px solid #f5f0eb;transition:.15s;display:flex;align-items:center;gap:7px}
+.unit-item:hover{background:#fff3e8;color:#c8601a}
+.unit-item.active{background:#fff3e8;color:#c8601a;font-weight:700;border-left:3px solid #c8601a;padding-left:27px}
+/* CONTENT AREA */
+.content{flex:1;overflow-y:auto;padding:28px}
+.content-placeholder{display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;color:#bbb}
+.content-placeholder span{font-size:3rem}
+.content-placeholder p{font-size:.95rem}
+/* TABS */
+.tab-bar{display:flex;gap:0;margin-bottom:24px;border-bottom:2px solid #e8ddd3}
+.tab-btn{padding:11px 24px;border:none;background:transparent;cursor:pointer;font-size:.92rem;color:#999;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.15s;font-weight:600}
+.tab-btn.active{color:#c8601a;border-bottom-color:#c8601a}
+/* SUMMARY */
+.summary h2{color:#c8601a;font-size:1.15rem;margin:0 0 16px;padding-bottom:8px;border-bottom:2px solid #ffe0cc}
+.summary h3{color:#444;font-size:1rem;margin:18px 0 8px;display:flex;align-items:center;gap:6px}
+.summary ul{padding-left:20px;line-height:2;font-size:.88rem;color:#555}
+.summary li{margin-bottom:2px}
+.summary strong{color:#c8601a}
+.summary table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.85rem}
+.summary th{background:#c8601a;color:#fff;padding:9px 12px;text-align:center}
+.summary td{padding:8px 12px;border:1px solid #e8ddd3;text-align:center}
+.summary tr:nth-child(even) td{background:#faf7f4}
+.hl{background:#fff3e8;border-left:4px solid #e8813a;padding:10px 14px;margin:10px 0;border-radius:4px;font-size:.87rem;line-height:1.7}
+.wl{background:#fff0f0;border-left:4px solid #e74c3c;padding:10px 14px;margin:10px 0;border-radius:4px;font-size:.87rem;line-height:1.7}
+.gl{background:#f0fff4;border-left:4px solid #27ae60;padding:10px 14px;margin:10px 0;border-radius:4px;font-size:.87rem;line-height:1.7}
+/* QUIZ */
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.quiz-header h2{color:#c8601a;font-size:1.1rem}
+.progress{font-size:.82rem;color:#999;background:#f5f0eb;padding:5px 12px;border-radius:15px}
+.q-card{background:#fff;border-radius:12px;padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:2px solid transparent;transition:.2s}
+.q-card.answered{border-color:#e8ddd3}
+.q-num{font-size:.78rem;color:#c8601a;font-weight:700;margin-bottom:6px}
+.q-text{font-size:.93rem;font-weight:600;line-height:1.55;margin-bottom:14px;color:#222}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{padding:10px 14px;border:2px solid #e8ddd3;border-radius:8px;cursor:pointer;font-size:.85rem;color:#444;background:#fdfcfb;text-align:left;transition:.15s;width:100%}
+.opt:hover:not(:disabled){border-color:#e8813a;background:#fff8f3}
+.opt.selected{border-color:#e8813a;background:#fff3e8;color:#c8601a;font-weight:600}
+.opt.correct{border-color:#27ae60!important;background:#f0fff4!important;color:#1a7a40!important;font-weight:700}
+.opt.wrong{border-color:#e74c3c!important;background:#fff0f0!important;color:#c0392b!important}
+.opt:disabled{cursor:default}
+.expl{background:#eef6ff;border-left:4px solid #3498db;padding:10px 14px;margin-top:12px;border-radius:4px;font-size:.82rem;line-height:1.65;color:#1a3a5c;display:none}
+.expl.show{display:block}
+.submit-wrap{text-align:center;margin:24px 0 10px}
+.submit-btn{padding:13px 50px;background:#c8601a;color:#fff;border:none;border-radius:30px;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 3px 10px rgba(200,96,26,.3)}
+.submit-btn:hover{background:#a84e14}
+.reset-btn{padding:10px 35px;background:#fff;color:#c8601a;border:2px solid #c8601a;border-radius:30px;font-size:.9rem;font-weight:700;cursor:pointer;transition:.2s;margin-top:10px}
+.reset-btn:hover{background:#fff3e8}
+/* SCORE */
+.score-card{background:linear-gradient(135deg,#c8601a,#e8813a);color:#fff;border-radius:16px;padding:28px;text-align:center;margin-bottom:24px}
+.score-big{font-size:3.2rem;font-weight:900;line-height:1}
+.score-sub{font-size:1rem;opacity:.85;margin-top:6px}
+.score-msg{font-size:1.1rem;font-weight:700;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.3)}
+/* PRACTICAL */
+.practical{padding:24px;flex:1;overflow-y:auto}
+.pcat-nav{display:flex;gap:10px;margin-bottom:24px}
+.pcat-btn{padding:10px 30px;border:2px solid #c8601a;border-radius:25px;background:#fff;color:#c8601a;cursor:pointer;font-size:.92rem;font-weight:700;transition:.2s}
+.pcat-btn.active{background:#c8601a;color:#fff}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.item-card{background:#fff;border-radius:12px;padding:18px 14px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.07);transition:.2s;border:2px solid transparent}
+.item-card:hover{border-color:#e8813a;transform:translateY(-3px);box-shadow:0 6px 16px rgba(200,96,26,.2)}
+.item-icon{font-size:2.4rem;margin-bottom:8px}
+.item-name{font-size:.82rem;font-weight:700;color:#333;line-height:1.3}
+.diff{display:inline-block;font-size:.68rem;padding:3px 8px;border-radius:10px;margin-top:6px;font-weight:700}
+.diff.hard{background:#fdedec;color:#e74c3c}
+.diff.medium{background:#fef9e7;color:#e67e22}
+.diff.easy{background:#eafaf1;color:#27ae60}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:680px;width:95%;max-height:92vh;overflow-y:auto;position:relative}
+.modal-head{background:linear-gradient(135deg,#c8601a,#e8813a);color:#fff;padding:20px 24px;border-radius:16px 16px 0 0;position:sticky;top:0;z-index:10}
+.modal-head h2{font-size:1.15rem;margin-bottom:4px}
+.modal-head p{font-size:.82rem;opacity:.85}
+.modal-close{position:absolute;right:16px;top:16px;background:rgba(255,255,255,.25);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:22px}
+.m-section{margin-bottom:20px}
+.m-section h3{font-size:.95rem;font-weight:700;color:#c8601a;margin-bottom:10px;display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid #f0e8e0}
+.ingr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}
+.ingr-item{background:#faf7f4;border:1px solid #e8ddd3;border-radius:7px;padding:6px 10px;font-size:.8rem;display:flex;justify-content:space-between;align-items:center}
+.ingr-item span:last-child{color:#c8601a;font-weight:700}
+.step{display:flex;gap:12px;margin-bottom:16px}
+.step-n{width:32px;height:32px;background:#c8601a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;margin-top:2px}
+.step-c{flex:1;min-width:0}
+.step-c h4{font-size:.88rem;font-weight:700;color:#333;margin-bottom:3px}
+.step-c p{font-size:.82rem;color:#666;line-height:1.6}
+.step-thumb{width:100%;margin-top:12px;border-radius:10px;overflow:hidden;position:relative;background:#111;aspect-ratio:16/9;cursor:pointer}
+.step-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
+.step-thumb:hover img{opacity:.8}
+.step-thumb-play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.step-thumb-play-btn{width:60px;height:60px;background:rgba(255,0,0,.92);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 16px rgba(0,0,0,.55);transition:transform .15s}
+.step-thumb:hover .step-thumb-play-btn{transform:scale(1.12)}
+.step-thumb-play-btn svg{width:24px;height:24px;fill:#fff;margin-left:4px}
+.step-thumb-label{background:rgba(0,0,0,.68);color:#fff;font-size:.74rem;font-weight:600;padding:4px 12px;border-radius:20px;max-width:88%;text-align:center;line-height:1.4}
+.step-video-wrap{width:100%;margin-top:12px;border-radius:10px;overflow:hidden;position:relative;background:#000;padding-top:56.25%}
+.step-video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none}
+.step-vid-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.step-yt-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;background:#FF0000;color:#fff;border-radius:20px;font-size:.76rem;font-weight:700;text-decoration:none;transition:background .15s;white-space:nowrap}
+.step-yt-btn:hover{background:#cc0000}
+.step-yt-search{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;background:#f0f0f0;color:#333;border-radius:20px;font-size:.76rem;font-weight:600;text-decoration:none;transition:background .15s;white-space:nowrap}
+.step-yt-search:hover{background:#ddd}
+.caution-box{background:#fff0f0;border-left:4px solid #e74c3c;padding:10px 14px;border-radius:4px;margin-bottom:8px;font-size:.83rem;line-height:1.6;color:#c0392b}
+.caution-box strong{display:block;margin-bottom:3px}
+.tip-box{background:#f0fff4;border-left:4px solid #27ae60;padding:10px 14px;border-radius:4px;margin-bottom:8px;font-size:.83rem;line-height:1.6;color:#1a7a40}
+.tip-box strong{display:block;margin-bottom:3px}
+/* RESPONSIVE */
+@media(max-width:700px){
+  .sidebar{width:100%;height:auto;flex-direction:row;overflow-x:auto}
+  .app{flex-direction:column}
+  .cat-tabs{flex-direction:row}
+  .unit-list{display:flex;overflow-x:auto}
+  .unit-item{white-space:nowrap;flex-shrink:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🥐 제과제빵기능사 합격 스터디</h1>
+  <nav class="main-nav">
+    <button class="mnav active" onclick="switchMode('written')">📝 필기</button>
+    <button class="mnav" onclick="switchMode('practical')">👨‍🍳 실기</button>
+  </nav>
+</header>
+
+<div class="app" id="written-app">
+  <aside class="sidebar">
+    <div class="cat-tabs" id="cat-tabs"></div>
+    <div class="unit-list" id="unit-list"></div>
+  </aside>
+  <main class="content" id="content">
+    <div class="content-placeholder">
+      <span>📚</span>
+      <p>왼쪽에서 카테고리와 단원을 선택하세요</p>
+    </div>
+  </main>
+</div>
+
+<div class="practical" id="practical-app" style="display:none">
+  <div class="pcat-nav" id="pcat-nav"></div>
+  <div class="items-grid" id="items-grid"></div>
+</div>
+
+<div class="modal-bg" id="modal-bg" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head" id="modal-head">
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+      <h2 id="modal-title"></h2>
+      <p id="modal-sub"></p>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
